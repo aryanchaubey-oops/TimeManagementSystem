@@ -1,118 +1,64 @@
-﻿# ⏱️ Time Management and Task Prioritization System
+﻿# Time Management and Task Prioritization System
 
-A full-stack enterprise-grade web application designed to help users efficiently manage their tasks, calculate intelligent priorities based on deadlines and importance levels, and track time productivity. Built with a robust Java Spring Boot backend and an interactive responsive frontend.
-
----
-
-## 🚀 Key Features
-
-* **User Authentication & Role-Based Access:** Secure registration and login system with distinct user dashboards and administrative control panels (`USER` vs `ADMIN`).
-* **Intelligent Task Prioritization:** Dynamic priority calculation (Critical, High, Medium, Low) based on custom rules and approaching deadlines.
-* **Category Management:** Custom categorization of tasks (College, Work, Personal, etc.) with real-time tracking.
-* **Interactive Dashboard:** Real-time analytics summary displaying total tasks, pending vs. completed items, time spent metrics, and visual completion percentages.
-* **Admin Control Center:** System performance metrics, user management, and global priority rule configurations.
+A full-stack web application built with **Java 24**, **Spring Boot 3.2.0**, **Spring Data JPA**, **MySQL**, and an **HTML/CSS/JavaScript** frontend to manage tasks, compute deadline/importance-based priorities, suggest smart reminders, and generate category-aware action plans.
 
 ---
 
-## 🛠️ Tech Stack
+## Key Features
 
-* **Backend:** Java 24, Spring Boot (v3.2.0), Spring Data JPA, Hibernate ORM, Spring Web
-* **Database:** MySQL Server, HikariCP Connection Pooling
-* **Frontend:** HTML5, CSS3, Modern JavaScript (ES6+), Responsive UI Layouts
-* **Build Tool:** Maven
-* **Version Control:** Git & GitHub
-
----
-
-## 🏗️ System Architecture
-
-The application follows a classic **3-Tier Architecture** separating concerns between presentation, business logic, and data persistence:
-[ Frontend (HTML/CSS/JS) ]
-│ (HTTP REST / JSON)
-▼
-[ Spring Boot Controller Layer ] (TaskController, Auth Handling)
-│
-▼
-[ Service / Business Logic Layer ] (Priority Calculation & Rules)
-│
-▼
-[ Spring Data JPA / Hibernate ]
-│
-▼
-[ MySQL Database Layer ] (Users, Tasks, Categories, Rules)
----
-
-## 📊 Entity-Relationship (ER) & Database Schema
-
-The system manages core entities linked via relational foreign keys. Below is the structure mapping:
-
-### 1. **User Table (`users`)**
-| Column Name | Data Type | Constraints | Description |
-| :--- | :--- | :--- | :--- |
-| `id` | Long | Primary Key, Auto Increment | Unique identifier for user |
-| `name` | VARCHAR(255) | NOT NULL | Full name of the user |
-| `email` | VARCHAR(255) | UNIQUE, NOT NULL | User login email address |
-| `password` | VARCHAR(255) | NOT NULL | Encrypted / Plain password |
-| `role` | VARCHAR(50) | NOT NULL | Role type (`USER` or `ADMIN`) |
-
-### 2. **Task Table (`tasks`)**
-| Column Name | Data Type | Constraints | Description |
-| :--- | :--- | :--- | :--- |
-| `id` | Long | Primary Key, Auto Increment | Unique task ID |
-| `task_name` | VARCHAR(255) | NOT NULL | Title of the task |
-| `description` | TEXT | Nullable | Detailed task notes |
-| `category` | VARCHAR(100) | NOT NULL | Associated task category |
-| `deadline` | DATE | NOT NULL | Target completion date |
-| `importance` | VARCHAR(50) | NOT NULL | Priority level (Critical, High, Medium, Low) |
-| `status` | VARCHAR(50) | NOT NULL | Progress status (Pending, In Progress, Completed) |
-| `user_email` | VARCHAR(255) | Foreign Key / Reference | Owner of the task |
+- **User Authentication & Role-Based Access:** Registration and login backed by MySQL with BCryptPasswordEncoder and USER / ADMIN roles.
+- **Task CRUD & Multi-Filter Search:** Create, view, update, track time (+10m), and delete tasks with filtering by user email, status, priority, and category.
+- **Dynamic Priority Calculation (PriorityCalculator):** Calculates HIGH, MEDIUM, and LOW priority based on approaching deadlines and task importance.
+- **Smart Reminder & Due Tasks (ReminderService):** Suggests reminder timing from deadline and importance, and exposes /api/tasks/reminders/due for upcoming/due tasks.
+- **Smart Category Plan (SmartPlanService):** Generates structured checklists for Travel / Trip tasks and step-by-step execution plans for Student Assignment / Study tasks via /api/tasks/smart-plan.
+- **Dashboard & Analytics:** Real-time summary of total, pending, and completed tasks, completion percentage, time spent, and category breakdown.
 
 ---
 
-## ⚙️ Application Workflow
+## Tech Stack
 
-1. **User Onboarding:** Users register via `register.html` or log in through `login.html`. Credentials are authenticated securely.
-2. **Dashboard Overview:** Upon successful login, users are routed to `dashboard.html` where statistical summary widgets fetch current task metrics.
-3. **Task Lifecycle:** 
-   * Users navigate to `add-task.html` to create tasks specifying deadlines and importance levels.
-   * Tasks are dynamically evaluated and listed in `tasks.html` with edit/delete options.
-4. **Admin Oversight:** Administrators access `admin-dashboard.html` to monitor total platform users, manage database entries, and configure system-wide priority rules.
+- **Backend:** Java 24, Spring Boot 3.2.0, Spring Web, Spring Data JPA (Hibernate), Spring Security
+- **Database:** MySQL Server, HikariCP
+- **Frontend:** HTML5, CSS3, JavaScript (ES6+)
+- **Build & Version Control:** Maven, Git, GitHub
 
 ---
 
-## 🚀 Getting Started & Local Setup
+## REST API Endpoints
+
+- POST /api/auth/register - Register a new user
+- POST /api/auth/login - Authenticate user credentials
+- GET /api/tasks - Fetch tasks (supports email, status, priority, category query params)
+- POST /api/tasks - Create a task with auto-calculated priority
+- PUT /api/tasks/{id} - Update task details and recalculate priority
+- PUT /api/tasks/{id}/add-time?minutes=10 - Log spent time in minutes
+- DELETE /api/tasks/{id} - Delete a task
+- POST /api/tasks/suggest-reminder - Suggest reminder timing for a task
+- GET /api/tasks/reminders/due - Get due or upcoming incomplete tasks
+- POST /api/tasks/smart-plan - Generate Travel trip checklist or Student Assignment plan
+
+---
+
+## Local Setup & Running
 
 ### Prerequisites
-* Java JDK 17 or higher (Java 24 compatible)
-* MySQL Server installed and running locally
-* Maven build tool
+- JDK 17+ (Java 24 recommended)
+- Maven
+- MySQL Server running locally
 
-### Step-by-Step Installation
-1. **Clone the Repository:**
-   ```bash
-   git clone [https://github.com/aryanchaubey-oops/TimeManagementSystem.git](https://github.com/aryanchaubey-oops/TimeManagementSystem.git)
-   cd TimeManagementSystem
-   Configure Database:
-Open backend/src/main/resources/application.properties and update your MySQL credentials:
+### Steps
+1. Clone https://github.com/aryanchaubey-oops/TimeManagementSystem.git and cd TimeManagementSystem
+2. Update backend/src/main/resources/application.properties or set DB_URL, DB_USERNAME, and DB_PASSWORD for your local MySQL database (time_management_db).
+3. Run mvn spring-boot:run inside the backend folder.
+4. Open http://localhost:8080/login.html in your browser.
 
-Properties
-spring.datasource.url=jdbc:mysql://localhost:3306/time_management_db
-spring.datasource.username=root
-spring.datasource.password=YOUR_MYSQL_PASSWORD
-spring.jpa.hibernate.ddl-auto=update
-Run the Application:
-Execute via your IDE or terminal using Maven:
+---
 
-Bash
-mvn spring-boot:run
-Access in Browser:
-Open your browser and navigate to:
-http://localhost:8080
-👥 Presented by :
-1. Aryan Chaubey (Enrollment ID: 25SCSE1180223)(Team leader)
-2. DAMAN PATHAK (25SCSE1180298)(MEMBER)
-3. AATIF ALI (25SCSE1180971)(MEMBER)
-4. ETHAN SINGH(25SCSE1180950)(MEMBER)
-B.Tech Computer Science and Engineering (AI & ML)
+## Team Members
 
-Galgotias University
+- **Aryan Chaubey** (25SCSE1180223) - Team Lead
+- **Daman Pathak** (25SCSE1180298) - Member
+- **Aatif Ali** (25SCSE1180971) - Member
+- **Ethan Singh** (25SCSE1180950) - Member
+
+**Program:** B.Tech CSE (AI & ML), Galgotias University

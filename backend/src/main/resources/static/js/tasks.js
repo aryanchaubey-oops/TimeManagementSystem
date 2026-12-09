@@ -1,4 +1,14 @@
-﻿// ========================================
+﻿function mapImportanceToNumber(val) {
+    if (!isNaN(Number(val)) && String(val).trim() !== "") return Number(val);
+    switch (String(val || "").trim().toLowerCase()) {
+        case "critical": return 5;
+        case "high": return 4;
+        case "medium": return 3;
+        case "low": return 1;
+        default: return 2;
+    }
+}
+// ========================================
 // CHECK LOGIN & SESSION
 // ========================================
 const currentUser = JSON.parse(localStorage.getItem("currentUser"));
@@ -119,10 +129,12 @@ if (addTaskForm) {
         event.preventDefault();
 
         const name = document.getElementById("taskName").value.trim();
-        const description = document.getElementById("taskDescription").value.trim();
+        const description = (document.getElementById("taskDescription") || document.getElementById("description"))?.value.trim() || "";
         const category = document.getElementById("category").value;
         const deadline = document.getElementById("deadline").value;
-        const importance = Number(document.getElementById("importance").value);
+        const importance = mapImportanceToNumber(document.getElementById("importance").value);
+        const reminderEl = document.getElementById("reminderAt");
+        const reminderAt = reminderEl ? reminderEl.value.trim() : "";
 
         const newTask = {
             name,
@@ -130,6 +142,7 @@ if (addTaskForm) {
             category,
             deadline,
             importance,
+            reminderAt,
             status: "PENDING",
             userEmail: currentUser.email
         };
@@ -160,7 +173,25 @@ async function addTime(taskId) {
             method: "PUT"
         });
         if (!response.ok) throw new Error("Failed to add time");
-        displayTasks();
+        function populateCategoryFilter() {
+    const categoryFilter = document.getElementById("categoryFilter");
+    if (!categoryFilter) return;
+    const defaults = ["Study", "Coding", "NSS", "Travel", "Work", "Personal", "Health"];
+    const saved = JSON.parse(localStorage.getItem("categories")) || [];
+    const all = [...defaults];
+    saved.forEach(c => {
+        const name = typeof c === "string" ? c : c.name;
+        if (name && !all.some(x => x.toLowerCase() === name.toLowerCase())) all.push(name);
+    });
+    all.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        categoryFilter.appendChild(opt);
+    });
+}
+populateCategoryFilter();
+displayTasks();
     } catch (error) {
         alert("Error: " + error.message);
     }
@@ -185,7 +216,25 @@ async function deleteTask(taskId) {
             method: "DELETE"
         });
         if (!response.ok) throw new Error("Failed to delete task");
-        displayTasks();
+        function populateCategoryFilter() {
+    const categoryFilter = document.getElementById("categoryFilter");
+    if (!categoryFilter) return;
+    const defaults = ["Study", "Coding", "NSS", "Travel", "Work", "Personal", "Health"];
+    const saved = JSON.parse(localStorage.getItem("categories")) || [];
+    const all = [...defaults];
+    saved.forEach(c => {
+        const name = typeof c === "string" ? c : c.name;
+        if (name && !all.some(x => x.toLowerCase() === name.toLowerCase())) all.push(name);
+    });
+    all.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        categoryFilter.appendChild(opt);
+    });
+}
+populateCategoryFilter();
+displayTasks();
     } catch (error) {
         alert("Error: " + error.message);
     }
@@ -202,4 +251,25 @@ function logout() {
 // ========================================
 // INITIAL LOAD
 // ========================================
+function populateCategoryFilter() {
+    const categoryFilter = document.getElementById("categoryFilter");
+    if (!categoryFilter) return;
+    const defaults = ["Study", "Coding", "NSS", "Travel", "Work", "Personal", "Health"];
+    const saved = JSON.parse(localStorage.getItem("categories")) || [];
+    const all = [...defaults];
+    saved.forEach(c => {
+        const name = typeof c === "string" ? c : c.name;
+        if (name && !all.some(x => x.toLowerCase() === name.toLowerCase())) all.push(name);
+    });
+    all.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        categoryFilter.appendChild(opt);
+    });
+}
+populateCategoryFilter();
 displayTasks();
+
+
+

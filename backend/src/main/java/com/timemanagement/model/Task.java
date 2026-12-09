@@ -20,6 +20,7 @@ public class Task extends BaseEntity {
     private String priority = "LOW";
     private int timeSpentMinutes = 0;
     private String userEmail;
+    private String reminderAt;
 
     public Task() {}
 
@@ -58,4 +59,8 @@ public class Task extends BaseEntity {
 
     public String getUserEmail() { return userEmail; }
     public void setUserEmail(String userEmail) { this.userEmail = userEmail; }
+
+    public String getReminderAt() { return reminderAt; }
+    public void setReminderAt(String reminderAt) { this.reminderAt = reminderAt; }
 }
+

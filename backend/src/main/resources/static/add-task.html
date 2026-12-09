@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -25,7 +25,7 @@
 
         <div class="sidebar-logo">
 
-            ⏱
+            â±
 
             <span>
                 Time Management
@@ -37,20 +37,20 @@
         <nav>
 
             <a href="dashboard.html">
-                🏠 Dashboard
+                ðŸ  Dashboard
             </a>
 
             <a href="tasks.html">
-                📋 My Tasks
+                ðŸ“‹ My Tasks
             </a>
 
             <a href="add-task.html"
                class="active">
-                ➕ Add Task
+                âž• Add Task
             </a>
 
             <a href="profile.html">
-                👤 Profile
+                ðŸ‘¤ Profile
             </a>
 
         </nav>
@@ -60,7 +60,7 @@
             class="logout-button"
             onclick="logout()">
 
-            🚪 Logout
+            ðŸšª Logout
 
         </button>
 
@@ -91,7 +91,7 @@
 
             <div class="user-info">
 
-                👤
+                ðŸ‘¤
 
                 <span id="addTaskUserName">
                     User
@@ -287,11 +287,32 @@
                     </a>
 
 
-                    <button
+                                    <!-- REMINDER AT -->
+                <div class="form-group">
+                    <label for="reminderAt">
+                        Reminder Date / Note (Optional)
+                    </label>
+                    <input
+                        type="text"
+                        id="reminderAt"
+                        name="reminderAt"
+                        placeholder="e.g. 2026-12-10 09:00 AM or Kal subah 8:30 AM">
+                </div>
+
+                <!-- SMART PLAN & REMINDER PREVIEW -->
+                <div id="smartPlanBox" style="display:none; margin:16px 0; padding:14px; border-radius:10px; background:rgba(99,102,241,0.12); border:1px solid rgba(99,102,241,0.35);">
+                    <div style="font-weight:600; margin-bottom:6px;">
+                        Smart Reminder: <span id="suggestedReminderText"></span>
+                    </div>
+                    <div id="smartPlanTypeLabel" style="font-size:12px; opacity:0.85; margin-bottom:8px;"></div>
+                    <ul id="smartPlanStepsList" style="margin:0; padding-left:18px; font-size:14px; line-height:1.5;"></ul>
+                </div>
+
+                <button
                         type="submit"
                         class="save-task-button">
 
-                        ➕ Create Task
+                        âž• Create Task
 
                     </button>
 
@@ -307,6 +328,7 @@
 
 
     <script src="js/tasks.js"></script>
+    <script src="js/add-task.js"></script>
 
 
     <script>
@@ -316,7 +338,7 @@
                 "addTaskUserName"
             );
 
-        const currentUser =
+        var currentUser =
             JSON.parse(
                 localStorage.getItem(
                     "currentUser"
@@ -338,3 +360,5 @@
 </body>
 
 </html>
+
+

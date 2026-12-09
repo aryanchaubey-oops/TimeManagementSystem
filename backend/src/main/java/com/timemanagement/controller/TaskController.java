@@ -3,11 +3,14 @@
 import com.timemanagement.model.Task;
 import com.timemanagement.repository.TaskRepository;
 import com.timemanagement.service.PriorityCalculator;
+import com.timemanagement.service.ReminderService;
+import com.timemanagement.service.SmartPlanService;
 import com.timemanagement.exception.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/tasks")
@@ -20,12 +23,25 @@ public class TaskController {
     @Autowired
     private PriorityCalculator priorityCalculator;
 
+    @Autowired
+    private ReminderService reminderService;
+
+    @Autowired
+    private SmartPlanService smartPlanService;
+
     @GetMapping
-    public List<Task> getAllTasks(@RequestParam(required = false) String email) {
-        if (email != null && !email.isEmpty()) {
-            return taskRepository.findByUserEmail(email);
-        }
-        return taskRepository.findAll();
+    public List<Task> getAllTasks(
+            @RequestParam(required = false) String email,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String priority,
+            @RequestParam(required = false) String category
+    ) {
+        return taskRepository.findAll().stream()
+                .filter(t -> email == null || email.isBlank() || (t.getUserEmail() != null && t.getUserEmail().equalsIgnoreCase(email.trim())))
+                .filter(t -> status == null || status.isBlank() || (t.getStatus() != null && t.getStatus().equalsIgnoreCase(status.trim())))
+                .filter(t -> priority == null || priority.isBlank() || (t.getPriority() != null && t.getPriority().equalsIgnoreCase(priority.trim())))
+                .filter(t -> category == null || category.isBlank() || (t.getCategory() != null && t.getCategory().equalsIgnoreCase(category.trim())))
+                .toList();
     }
 
     @GetMapping("/{id}")
@@ -45,17 +61,18 @@ public class TaskController {
     public Task updateTask(@PathVariable Long id, @RequestBody Task taskDetails) {
         Task task = taskRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Task not found with id: " + id));
-        
+
         task.setName(taskDetails.getName());
         task.setDescription(taskDetails.getDescription());
         task.setDeadline(taskDetails.getDeadline());
         task.setImportance(taskDetails.getImportance());
         task.setCategory(taskDetails.getCategory());
         task.setStatus(taskDetails.getStatus());
-        
+        task.setReminderAt(taskDetails.getReminderAt());
+
         String priority = priorityCalculator.calculatePriority(task);
         task.setPriority(priority);
-        
+
         return taskRepository.save(task);
     }
 
@@ -82,4 +99,23 @@ public class TaskController {
         }
         taskRepository.deleteById(id);
     }
+
+    @PostMapping("/suggest-reminder")
+    public String suggestReminder(@RequestBody Task task) {
+        return reminderService.suggestReminder(task);
+    }
+
+    @GetMapping("/reminders/due")
+    public List<Task> getDueReminders(@RequestParam(required = false) String email) {
+        List<Task> baseTasks = (email != null && !email.isBlank())
+                ? taskRepository.findByUserEmail(email.trim())
+                : taskRepository.findAll();
+        return reminderService.getDueOrUpcomingTasks(baseTasks);
+    }
+
+    @PostMapping("/smart-plan")
+    public Map<String, Object> getSmartPlan(@RequestBody Task task) {
+        return smartPlanService.generateSmartPlan(task);
+    }
 }
+
