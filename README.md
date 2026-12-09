@@ -1,76 +1,64 @@
-# KramSetu — Intelligent Task Prioritization & Smart Planning System
+# KramSetu — Time Management and Task Prioritization System
 
-**KramSetu** (*Bridge of Order / Sequence*) is a full-stack task management, dynamic priority scheduling, smart reminder suggestion, and category-aware action-planning web application built with **Java 24**, **Spring Boot 3.2.0**, **Spring Security**, **Spring Data JPA (Hibernate)**, **MySQL**, and a custom **HTML5 / CSS3 / Vanilla JavaScript** frontend.
-
----
-
-## System Overview & Core Intelligence
-
-Unlike static to-do lists that treat every entry equally, **KramSetu** evaluates urgency and importance together to rank tasks and assist execution:
-
-1. **Dynamic Priority Engine (`PriorityCalculator`):**
-   - Parses task deadlines (`yyyy-MM-dd` from HTML date inputs or `dd-MM-yyyy`) and computes remaining days from the current date using `ChronoUnit.DAYS.between(LocalDate.now(), deadlineDate)`.
-   - Combines deadline proximity (`daysLeft`) with task `importance` to classify tasks into **`HIGH`**, **`MEDIUM`**, or **`LOW`** on both task creation (`POST /api/tasks`) and task update (`PUT /api/tasks/{id}`).
-   - Safely falls back to `LOW` when no deadline is provided or `MEDIUM` on date parse exceptions.
-2. **Smart Reminder Service (`ReminderService`):**
-   - Suggests context-aware reminder slots based on whether a task is overdue/due today, due tomorrow, due later, or has no deadline paired with high/standard importance.
-   - Filters incomplete tasks (`status` not equal to `COMPLETED`, case-insensitive) due today or tomorrow via `GET /api/tasks/reminders/due`.
-3. **Smart Action Plan Generator (`SmartPlanService`):**
-   - Inspects `category`, `name`, and `description` to return tailored execution steps (`POST /api/tasks/smart-plan`):
-     - **`TRAVEL_TRIP_PLAN`**: Checklist covering tickets/bookings/IDs, route & weather packing, medical/payment/emergency backup, and departure/return verification.
-     - **`STUDENT_ASSIGNMENT_PLAN`**: Structured workflow covering requirements/deadline review, outline creation, implementation/edge-case verification, and final formatting/submission review.
-     - **`GENERAL_REMINDER_PLAN`**: Default two-step execution plan aligned with the suggested reminder.
+A full-stack web application built with **Java 24**, **Spring Boot 3.2.0**, **Spring Data JPA**, **MySQL**, and an **HTML/CSS/JavaScript** frontend to manage tasks, compute deadline/importance-based priorities, suggest smart reminders, and generate category-aware action plans.
 
 ---
 
-## Architecture & OOP Design Highlights
+## Key Features
 
-- **Layered Spring Boot Architecture:** `Controller` (`AuthController`, `TaskController`) → `Service` (`PriorityCalculator`, `ReminderService`, `SmartPlanService`) → `Repository` (`UserRepository`, `TaskRepository`) → `MySQL` (`time_management_db`), backed by centralized error handling in `GlobalExceptionHandler` and `ResourceNotFoundException`.
-- **OOP Inheritance & Encapsulation:** `BaseEntity` (`@MappedSuperclass`) provides shared `id` and `createdAt` fields inherited by both `Task` and `User` entities.
-- **Security & Configuration Hygiene:** Uses `BCryptPasswordEncoder` for password hashing, strips passwords before returning user objects, and reads database credentials from environment variables (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`) in `application.properties` with `spring.jpa.open-in-view=false`.
+- **User Authentication & Role-Based Access:** Registration and login backed by MySQL with BCryptPasswordEncoder and USER / ADMIN roles.
+- **Task CRUD & Multi-Filter Search:** Create, view, update, track time (+10m), and delete tasks with filtering by user email, status, priority, and category.
+- **Dynamic Priority Calculation (PriorityCalculator):** Calculates HIGH, MEDIUM, and LOW priority based on approaching deadlines and task importance.
+- **Smart Reminder & Due Tasks (ReminderService):** Suggests reminder timing from deadline and importance, and exposes /api/tasks/reminders/due for upcoming/due tasks.
+- **Smart Category Plan (SmartPlanService):** Generates structured checklists for Travel / Trip tasks and step-by-step execution plans for Student Assignment / Study tasks via /api/tasks/smart-plan.
+- **Dashboard & Analytics:** Real-time summary of total, pending, and completed tasks, completion percentage, time spent, and category breakdown.
 
 ---
 
 ## Tech Stack
 
 - **Backend:** Java 24, Spring Boot 3.2.0, Spring Web, Spring Data JPA (Hibernate), Spring Security
-- **Database:** MySQL Server (`time_management_db`), HikariCP connection pool
-- **Frontend:** HTML5, CSS3, Vanilla JavaScript (`fetch` REST API integration, `localStorage` session & category preferences)
-- **Testing:** JUnit 5 (`PriorityCalculatorTest`)
+- **Database:** MySQL Server, HikariCP
+- **Frontend:** HTML5, CSS3, JavaScript (ES6+)
 - **Build & Version Control:** Maven, Git, GitHub
 
 ---
 
 ## REST API Endpoints
 
-### Authentication (`/api/auth`)
-- `POST /api/auth/register` — Validates name, email, and password; normalizes email; prevents duplicate registrations (`409 CONFLICT`); hashes password with BCrypt.
-- `POST /api/auth/login` — Authenticates normalized email and raw password against BCrypt hash (`401 UNAUTHORIZED` on mismatch).
-- `GET /api/auth/users` — Returns registered users with password fields cleared.
-
-### Tasks, Reminders & Smart Plans (`/api/tasks`)
-- `GET /api/tasks` — Lists tasks with optional query filters: `email`, `status`, `priority`, `category`.
-- `GET /api/tasks/{id}` — Fetches a single task by ID or throws `ResourceNotFoundException` (`404 NOT FOUND`).
-- `POST /api/tasks` — Calculates priority via `PriorityCalculator` and persists the new task in MySQL.
-- `PUT /api/tasks/{id}` — Updates task fields, recalculates priority, and saves changes.
-- `PUT /api/tasks/{id}/add-time?minutes=10` — Increments `timeSpentMinutes` for focused work tracking.
-- `PUT /api/tasks/{id}/status?status=...` — Updates task status (`PENDING`, `IN_PROGRESS`, `COMPLETED`).
-- `DELETE /api/tasks/{id}` — Deletes a task by ID (`404 NOT FOUND` if absent).
-- `POST /api/tasks/suggest-reminder` — Returns suggested reminder text for a task payload.
-- `GET /api/tasks/reminders/due` — Returns non-completed tasks due on or before tomorrow (optional `email` filter).
-- `POST /api/tasks/smart-plan` — Generates category-aware plan steps and suggested reminder timing.
+- POST /api/auth/register - Register a new user
+- POST /api/auth/login - Authenticate user credentials
+- GET /api/tasks - Fetch tasks (supports email, status, priority, category query params)
+- POST /api/tasks - Create a task with auto-calculated priority
+- PUT /api/tasks/{id} - Update task details and recalculate priority
+- PUT /api/tasks/{id}/add-time?minutes=10 - Log spent time in minutes
+- DELETE /api/tasks/{id} - Delete a task
+- POST /api/tasks/suggest-reminder - Suggest reminder timing for a task
+- GET /api/tasks/reminders/due - Get due or upcoming incomplete tasks
+- POST /api/tasks/smart-plan - Generate Travel trip checklist or Student Assignment plan
 
 ---
 
 ## Local Setup & Running
 
 ### Prerequisites
-- JDK 17+ (**Java 24** recommended)
-- Apache Maven
+- JDK 17+ (Java 24 recommended)
+- Maven
 - MySQL Server running locally
 
 ### Steps
-1. Clone the repository:
-   ```bash
-   git clone [https://github.com/aryanchaubey-oops/TimeManagementSystem.git](https://github.com/aryanchaubey-oops/TimeManagementSystem.git)
-   cd TimeManagementSystem
+1. Clone https://github.com/aryanchaubey-oops/TimeManagementSystem.git and cd TimeManagementSystem
+2. Update backend/src/main/resources/application.properties or set DB_URL, DB_USERNAME, and DB_PASSWORD for your local MySQL database (time_management_db).
+3. Run mvn spring-boot:run inside the backend folder.
+4. Open http://localhost:8080/ in your browser.
+
+---
+
+## Team & Role Distribution
+
+- **Aryan Chaubey** (25SCSE1180223) - **Team Lead:** System architecture, PriorityCalculator, ReminderService, SmartPlanService, REST API & security configuration, and full-stack integration
+- **Daman Pathak** (25SCSE1180298) - **Frontend Developer:** User interface design, pages, styling, and client-side scripts
+- **Aatif Ali** (25SCSE1180971) - **Database Developer:** Relational database schema, JPA entities, repositories, and MySQL persistence
+- **Ethan Singh** (25SCSE1180950) - **Presentation & QA Lead:** Project presentation, review/viva demonstration, documentation, and test verification
+
+**Program:** B.Tech CSE (AI & ML), Galgotias University
