@@ -1,4 +1,4 @@
-﻿// ========================================
+// ========================================
 // REGISTER (Connected to Spring Boot REST API)
 // ========================================
 const registerForm = document.getElementById("registerForm");
@@ -19,7 +19,7 @@ if (registerForm) {
         }
 
         try {
-            const response = await fetch("http://localhost:8080/api/auth/register", {
+            const response = await fetch("/api/auth/register", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ name, email, password, role })
@@ -51,7 +51,7 @@ if (loginForm) {
         const password = document.getElementById("password").value;
 
         try {
-            const response = await fetch("http://localhost:8080/api/auth/login", {
+            const response = await fetch("/api/auth/login", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ email, password })

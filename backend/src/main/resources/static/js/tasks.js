@@ -1,4 +1,4 @@
-﻿function mapImportanceToNumber(val) {
+function mapImportanceToNumber(val) {
     if (!isNaN(Number(val)) && String(val).trim() !== "") return Number(val);
     switch (String(val || "").trim().toLowerCase()) {
         case "critical": return 5;
@@ -8,25 +8,20 @@
         default: return 2;
     }
 }
-// ========================================
-// CHECK LOGIN & SESSION
-// ========================================
+
 const currentUser = JSON.parse(localStorage.getItem("currentUser"));
 if (!currentUser) {
     window.location.href = "login.html";
 }
 
 const tasksUserName = document.getElementById("tasksUserName");
-if (tasksUserName) {
+if (tasksUserName && currentUser) {
     tasksUserName.textContent = currentUser.name;
 }
 
-// ========================================
-// FETCH TASKS FROM DATABASE
-// ========================================
 async function fetchUserTasks() {
     try {
-        const response = await fetch(`http://localhost:8080/api/tasks?email=${currentUser.email}`);
+        const response = await fetch(`/api/tasks?email=${encodeURIComponent(currentUser.email)}`);
         if (!response.ok) throw new Error("Failed to fetch tasks");
         return await response.json();
     } catch (error) {
@@ -35,9 +30,6 @@ async function fetchUserTasks() {
     }
 }
 
-// ========================================
-// FORMAT TIME
-// ========================================
 function formatTime(totalSeconds) {
     totalSeconds = Math.floor(totalSeconds || 0);
     const hours = Math.floor(totalSeconds / 3600);
@@ -48,9 +40,32 @@ function formatTime(totalSeconds) {
            String(seconds).padStart(2, "0");
 }
 
-// ========================================
-// DISPLAY TASKS
-// ========================================
+function populateCategoryFilter() {
+    const categoryFilter = document.getElementById("categoryFilter");
+    if (!categoryFilter) return;
+
+    const currentValue = categoryFilter.value || "ALL";
+    const defaults = ["Study", "Coding", "NSS", "Travel", "Work", "Personal", "Health"];
+    const saved = JSON.parse(localStorage.getItem("categories")) || [];
+    const all = [...defaults];
+
+    saved.forEach(c => {
+        const name = typeof c === "string" ? c : c.name;
+        if (name && !all.some(x => x.toLowerCase() === name.toLowerCase())) {
+            all.push(name);
+        }
+    });
+
+    categoryFilter.innerHTML = `<option value="ALL">All Categories</option>`;
+    all.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        categoryFilter.appendChild(opt);
+    });
+    categoryFilter.value = currentValue;
+}
+
 async function displayTasks() {
     const taskList = document.getElementById("taskList");
     if (!taskList) return;
@@ -68,10 +83,10 @@ async function displayTasks() {
     const selectedCategory = categoryFilter ? categoryFilter.value : "ALL";
 
     userTasks = userTasks.filter(task => {
-        const matchesSearch = !searchText || task.name.toLowerCase().includes(searchText);
-        const matchesPriority = selectedPriority === "ALL" || task.priority === selectedPriority;
-        const matchesStatus = selectedStatus === "ALL" || task.status === selectedStatus;
-        const matchesCategory = selectedCategory === "ALL" || task.category === selectedCategory;
+        const matchesSearch = !searchText || (task.name && task.name.toLowerCase().includes(searchText));
+        const matchesPriority = selectedPriority === "ALL" || (task.priority && task.priority.toLowerCase() === selectedPriority.toLowerCase());
+        const matchesStatus = selectedStatus === "ALL" || (task.status && task.status.toLowerCase() === selectedStatus.toLowerCase());
+        const matchesCategory = selectedCategory === "ALL" || (task.category && task.category.toLowerCase() === selectedCategory.toLowerCase());
         return matchesSearch && matchesPriority && matchesStatus && matchesCategory;
     });
 
@@ -89,18 +104,19 @@ async function displayTasks() {
 
     userTasks.forEach(task => {
         const row = document.createElement("tr");
-        const priorityClass = "priority-" + task.priority.toLowerCase();
-        let currentTime = (task.timeSpentMinutes || 0) * 60;
+        const priorityVal = (task.priority || "LOW").toLowerCase();
+        const priorityClass = "priority-" + priorityVal;
+        const currentTime = (task.timeSpentMinutes || 0) * 60;
 
         row.innerHTML = `
             <td>
                 <strong>${task.name}</strong>
-                ${task.description ? `<small class="task-description">${task.description}</small>` : ""}
+                ${task.description ? `<br><small class="task-description">${task.description}</small>` : ""}
             </td>
             <td>${task.category || "General"}</td>
-            <td><span class="priority-badge ${priorityClass}">${task.priority}</span></td>
+            <td><span class="priority-badge ${priorityClass}">${task.priority || "LOW"}</span></td>
             <td>${task.deadline || "-"}</td>
-            <td><span class="status-badge">${task.status}</span></td>
+            <td><span class="status-badge">${task.status || "PENDING"}</span></td>
             <td>
                 <div class="time-tracking">
                     <strong>${formatTime(currentTime)}</strong>
@@ -120,9 +136,6 @@ async function displayTasks() {
     });
 }
 
-// ========================================
-// ADD TASK FORM LISTENER
-// ========================================
 const addTaskForm = document.getElementById("addTaskForm");
 if (addTaskForm) {
     addTaskForm.addEventListener("submit", async function (event) {
@@ -148,7 +161,7 @@ if (addTaskForm) {
         };
 
         try {
-            const response = await fetch("http://localhost:8080/api/tasks", {
+            const response = await fetch("/api/tasks", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(newTask)
@@ -164,112 +177,164 @@ if (addTaskForm) {
     });
 }
 
-// ========================================
-// ADD TIME (10 Minutes)
-// ========================================
 async function addTime(taskId) {
     try {
-        const response = await fetch(`http://localhost:8080/api/tasks/${taskId}/add-time?minutes=10`, {
+        const response = await fetch(`/api/tasks/${taskId}/add-time?minutes=10`, {
             method: "PUT"
         });
         if (!response.ok) throw new Error("Failed to add time");
-        function populateCategoryFilter() {
-    const categoryFilter = document.getElementById("categoryFilter");
-    if (!categoryFilter) return;
-    const defaults = ["Study", "Coding", "NSS", "Travel", "Work", "Personal", "Health"];
-    const saved = JSON.parse(localStorage.getItem("categories")) || [];
-    const all = [...defaults];
-    saved.forEach(c => {
-        const name = typeof c === "string" ? c : c.name;
-        if (name && !all.some(x => x.toLowerCase() === name.toLowerCase())) all.push(name);
-    });
-    all.forEach(name => {
-        const opt = document.createElement("option");
-        opt.value = name;
-        opt.textContent = name;
-        categoryFilter.appendChild(opt);
-    });
-}
-populateCategoryFilter();
-displayTasks();
+        await displayTasks();
     } catch (error) {
         alert("Error: " + error.message);
     }
 }
 
-// ========================================
-// EDIT TASK
-// ========================================
 function editTask(taskId) {
     localStorage.setItem("editTaskId", taskId);
     window.location.href = "edit-task.html";
 }
 
-// ========================================
-// DELETE TASK
-// ========================================
 async function deleteTask(taskId) {
     if (!confirm("Are you sure you want to delete this task?")) return;
 
     try {
-        const response = await fetch(`http://localhost:8080/api/tasks/${taskId}`, {
+        const response = await fetch(`/api/tasks/${taskId}`, {
             method: "DELETE"
         });
         if (!response.ok) throw new Error("Failed to delete task");
-        function populateCategoryFilter() {
-    const categoryFilter = document.getElementById("categoryFilter");
-    if (!categoryFilter) return;
-    const defaults = ["Study", "Coding", "NSS", "Travel", "Work", "Personal", "Health"];
-    const saved = JSON.parse(localStorage.getItem("categories")) || [];
-    const all = [...defaults];
-    saved.forEach(c => {
-        const name = typeof c === "string" ? c : c.name;
-        if (name && !all.some(x => x.toLowerCase() === name.toLowerCase())) all.push(name);
-    });
-    all.forEach(name => {
-        const opt = document.createElement("option");
-        opt.value = name;
-        opt.textContent = name;
-        categoryFilter.appendChild(opt);
-    });
-}
-populateCategoryFilter();
-displayTasks();
+        await displayTasks();
     } catch (error) {
         alert("Error: " + error.message);
     }
 }
 
-// ========================================
-// LOGOUT
-// ========================================
 function logout() {
     localStorage.removeItem("currentUser");
     window.location.href = "login.html";
 }
 
-// ========================================
-// INITIAL LOAD
-// ========================================
-function populateCategoryFilter() {
-    const categoryFilter = document.getElementById("categoryFilter");
-    if (!categoryFilter) return;
-    const defaults = ["Study", "Coding", "NSS", "Travel", "Work", "Personal", "Health"];
-    const saved = JSON.parse(localStorage.getItem("categories")) || [];
-    const all = [...defaults];
-    saved.forEach(c => {
-        const name = typeof c === "string" ? c : c.name;
-        if (name && !all.some(x => x.toLowerCase() === name.toLowerCase())) all.push(name);
-    });
-    all.forEach(name => {
-        const opt = document.createElement("option");
-        opt.value = name;
-        opt.textContent = name;
-        categoryFilter.appendChild(opt);
+["searchTask", "priorityFilter", "statusFilter", "categoryFilter"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+        el.addEventListener("input", displayTasks);
+        el.addEventListener("change", displayTasks);
+    }
+});
+
+const clearBtn = document.getElementById("clearFilters");
+if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+        const s = document.getElementById("searchTask");
+        const p = document.getElementById("priorityFilter");
+        const st = document.getElementById("statusFilter");
+        const c = document.getElementById("categoryFilter");
+        if (s) s.value = "";
+        if (p) p.value = "ALL";
+        if (st) st.value = "ALL";
+        if (c) c.value = "ALL";
+        displayTasks();
     });
 }
+
 populateCategoryFilter();
 displayTasks();
+// ========================================
+// EDIT TASK LOAD & UPDATE (PUT /api/tasks/{id})
+// ========================================
+function mapNumberToImportanceLabel(num) {
+    const n = Number(num);
+    if (n >= 5) return "Critical";
+    if (n >= 4) return "High";
+    if (n >= 2) return "Medium";
+    return "Low";
+}
 
+async function initEditTaskPage() {
+    const editForm = document.getElementById("editTaskForm");
+    if (!editForm) return;
 
+    const taskId = localStorage.getItem("editTaskId");
+    if (!taskId) {
+        window.location.href = "tasks.html";
+        return;
+    }
 
+    const catSelect = document.getElementById("editCategory");
+    if (catSelect) {
+        const defaults = ["Study", "Coding", "NSS", "Travel", "Work", "Personal", "Health"];
+        const saved = JSON.parse(localStorage.getItem("categories")) || [];
+        const all = [...defaults];
+        saved.forEach(c => {
+            const name = typeof c === "string" ? c : c.name;
+            if (name && !all.some(x => x.toLowerCase() === name.toLowerCase())) {
+                all.push(name);
+            }
+        });
+        catSelect.innerHTML = `<option value="">Select category</option>`;
+        all.forEach(name => {
+            const opt = document.createElement("option");
+            opt.value = name;
+            opt.textContent = name;
+            catSelect.appendChild(opt);
+        });
+    }
+
+    try {
+        const res = await fetch(`/api/tasks/${encodeURIComponent(taskId)}`);
+        if (!res.ok) throw new Error("Task not found");
+        const task = await res.json();
+
+        const nameEl = document.getElementById("editTaskName");
+        const descEl = document.getElementById("editDescription");
+        const deadlineEl = document.getElementById("editDeadline");
+        const impEl = document.getElementById("editImportance");
+        const statusEl = document.getElementById("editStatus");
+
+        if (nameEl) nameEl.value = task.name || "";
+        if (descEl) descEl.value = task.description || "";
+        if (catSelect && task.category) catSelect.value = task.category;
+        if (deadlineEl && task.deadline) deadlineEl.value = task.deadline;
+        if (impEl) impEl.value = mapNumberToImportanceLabel(task.importance);
+        if (statusEl && task.status) {
+            const matched = Array.from(statusEl.options).find(
+                o => o.value.toUpperCase().replace(/\s+/g, "_") === String(task.status).toUpperCase().replace(/\s+/g, "_")
+            );
+            if (matched) statusEl.value = matched.value;
+        }
+    } catch (err) {
+        alert("Error loading task: " + err.message);
+        window.location.href = "tasks.html";
+        return;
+    }
+
+    editForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const updatedTask = {
+            name: document.getElementById("editTaskName").value.trim(),
+            description: document.getElementById("editDescription").value.trim(),
+            category: document.getElementById("editCategory").value,
+            deadline: document.getElementById("editDeadline").value,
+            importance: mapImportanceToNumber(document.getElementById("editImportance").value),
+            status: document.getElementById("editStatus").value,
+            userEmail: currentUser.email
+        };
+
+        try {
+            const putRes = await fetch(`/api/tasks/${encodeURIComponent(taskId)}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(updatedTask)
+            });
+            if (!putRes.ok) throw new Error("Failed to update task");
+
+            localStorage.removeItem("editTaskId");
+            alert("Task updated successfully!");
+            window.location.href = "tasks.html";
+        } catch (err) {
+            alert("Error updating task: " + err.message);
+        }
+    });
+}
+
+initEditTaskPage();

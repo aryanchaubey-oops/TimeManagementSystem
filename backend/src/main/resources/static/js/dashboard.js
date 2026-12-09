@@ -1,4 +1,4 @@
-﻿// ========================================
+// ========================================
 // CHECK LOGIN
 // ========================================
 const currentUser = JSON.parse(localStorage.getItem("currentUser"));
@@ -29,13 +29,13 @@ function formatTime(totalSeconds) {
 // ========================================
 async function updateDashboard() {
     try {
-        const response = await fetch(`http://localhost:8080/api/tasks?email=${currentUser.email}`);
+        const response = await fetch(`/api/tasks?email=${currentUser.email}`);
         if (!response.ok) throw new Error("Failed to fetch dashboard data");
         const userTasks = await response.json();
 
         const totalTasks = userTasks.length;
-        const completedTasks = userTasks.filter(t => t.status === "COMPLETED").length;
-        const pendingTasks = userTasks.filter(t => t.status !== "COMPLETED").length;
+        const completedTasks = userTasks.filter(t => (t.status || "").toUpperCase() === "COMPLETED").length;
+        const pendingTasks = userTasks.filter(t => (t.status || "").toUpperCase() !== "COMPLETED").length;
 
         let totalTimeSeconds = 0;
         userTasks.forEach(t => {

@@ -1,4 +1,4 @@
-﻿# Time Management and Task Prioritization System
+﻿# KramSetu — Time Management and Task Prioritization System
 
 A full-stack web application built with **Java 24**, **Spring Boot 3.2.0**, **Spring Data JPA**, **MySQL**, and an **HTML/CSS/JavaScript** frontend to manage tasks, compute deadline/importance-based priorities, suggest smart reminders, and generate category-aware action plans.
 
@@ -50,15 +50,15 @@ A full-stack web application built with **Java 24**, **Spring Boot 3.2.0**, **Sp
 1. Clone https://github.com/aryanchaubey-oops/TimeManagementSystem.git and cd TimeManagementSystem
 2. Update backend/src/main/resources/application.properties or set DB_URL, DB_USERNAME, and DB_PASSWORD for your local MySQL database (time_management_db).
 3. Run mvn spring-boot:run inside the backend folder.
-4. Open http://localhost:8080/login.html in your browser.
+4. Open http://localhost:8080/ in your browser.
 
 ---
 
-## Team Members
+## Team & Role Distribution
 
-- **Aryan Chaubey** (25SCSE1180223) - Team Lead
-- **Daman Pathak** (25SCSE1180298) - Member
-- **Aatif Ali** (25SCSE1180971) - Member
-- **Ethan Singh** (25SCSE1180950) - Member
+- **Aryan Chaubey** (25SCSE1180223) - **Team Lead:** System architecture, PriorityCalculator, ReminderService, SmartPlanService, REST API & security configuration, and full-stack integration
+- **Daman Pathak** (25SCSE1180298) - **Frontend Developer:** User interface design, pages, styling, and client-side scripts
+- **Aatif Ali** (25SCSE1180971) - **Database Developer:** Relational database schema, JPA entities, repositories, and MySQL persistence
+- **Ethan Singh** (25SCSE1180950) - **Presentation & QA Lead:** Project presentation, review/viva demonstration, documentation, and test verification
 
 **Program:** B.Tech CSE (AI & ML), Galgotias University

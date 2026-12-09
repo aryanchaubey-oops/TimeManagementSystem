@@ -1,11 +1,360 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="refresh" content="0; URL=login.html">
-    <title>Time Management System</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KramSetu — Smart Task Prioritization & Action Planner</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --accent: #0ea5e9;
+      --border: #e2e8f0;
+      --soft: #eff6ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    a { text-decoration: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* Navbar */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink);
+    }
+    .brand-text strong {
+      display: block;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .brand-text span {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--primary); }
+    .auth-buttons { display: flex; gap: 10px; }
+    .btn {
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: 0.2s;
+      display: inline-block;
+    }
+    .btn-outline {
+      border: 1px solid var(--border);
+      color: var(--ink);
+      background: var(--surface);
+    }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: 1px solid var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 48px;
+      text-align: center;
+    }
+    .pill {
+      display: inline-block;
+      background: var(--soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.18;
+      max-width: 820px;
+      margin: 0 auto 16px;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      max-width: 680px;
+      margin: 0 auto 28px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Section */
+    section { padding: 48px 0; }
+    .section-title {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .section-title h2 { font-size: 1.75rem; margin-bottom: 8px; }
+    .section-title p { color: var(--muted); max-width: 620px; margin: 0 auto; }
+
+    /* Comparison Strip */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .card.highlight {
+      border: 2px solid var(--primary);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    }
+    .card h3 { margin-bottom: 12px; font-size: 1.15rem; }
+    .card ul { list-style: none; display: grid; gap: 10px; color: var(--muted); font-size: 0.94rem; }
+    .card li::before { content: "• "; font-weight: bold; color: var(--primary); }
+
+    /* Steps */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .step-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--soft);
+      color: var(--primary);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    /* Highlights */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--soft);
+      padding: 3px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      margin-top: 32px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .footer-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    @media (max-width: 720px) {
+      .nav-links { display: none; }
+    }
+  </style>
 </head>
 <body>
-    <p>Redirecting to login...</p>
+
+  <header>
+    <div class="container nav">
+      <a href="index.html" class="brand">
+        <!-- Unique KramSetu SVG Logo: Compass + Ordered Sequence Bridge -->
+        <svg width="40" height="40" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="KramSetu Logo">
+          <rect width="44" height="44" rx="11" fill="#1D4ED8"/>
+          <path d="M9 29C14 21 30 21 35 29" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/>
+          <rect x="12" y="15" width="4" height="8" rx="2" fill="#FFFFFF"/>
+          <rect x="20" y="11" width="4" height="12" rx="2" fill="#FFFFFF"/>
+          <rect x="28" y="14" width="4" height="9" rx="2" fill="#FFFFFF"/>
+          <circle cx="22" cy="31" r="2.5" fill="#FBBF24"/>
+        </svg>
+        <div class="brand-text">
+          <strong>KramSetu</strong>
+          <span>Order • Priority • Execution</span>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#why">Why KramSetu</a>
+        <a href="#workflow">How It Works</a>
+        <a href="#modules">Core Modules</a>
+      </nav>
+
+      <div class="auth-buttons">
+        <a href="login.html" class="btn btn-outline">Sign In</a>
+        <a href="register.html" class="btn btn-primary">Sign Up</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <span class="pill">Intelligent Task Prioritization &amp; Smart Planning System</span>
+        <h1>Bridge Your Deadlines to Execution with KramSetu</h1>
+        <p>
+          KramSetu helps students and teams organize daily tasks, automatically calculate priority from urgency and importance, trigger timely reminders, and generate structured action plans for assignments and travel.
+        </p>
+        <div class="hero-actions">
+          <a href="register.html" class="btn btn-primary">Create Free Account (Sign Up)</a>
+          <a href="login.html" class="btn btn-outline">Sign In to Dashboard</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="why">
+      <div class="container">
+        <div class="section-title">
+          <h2>Why KramSetu?</h2>
+          <p>Moving beyond static to-do lists with automated scoring, smart reminders, and category-aware planning.</p>
+        </div>
+        <div class="compare-grid">
+          <div class="card">
+            <h3>Traditional To-Do Lists</h3>
+            <ul>
+              <li>Manual sorting leaves urgent deadlines buried under routine tasks.</li>
+              <li>No smart guidance on when to set reminders before due dates.</li>
+              <li>Blank task boxes offer zero structure for assignments or trips.</li>
+              <li>Limited visibility into actual time invested per category.</li>
+            </ul>
+          </div>
+          <div class="card highlight">
+            <h3>KramSetu Smart Engine</h3>
+            <ul>
+              <li>Automatic <strong>HIGH / MEDIUM / LOW</strong> ranking via deadline-importance scoring.</li>
+              <li>Smart reminder suggestions and real-time due-task alerts.</li>
+              <li>One-click <strong>Smart Plan</strong> checklists for Student Assignments and Travel.</li>
+              <li>Live completion analytics, status filters, and <code>+10m</code> time tracking.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow">
+      <div class="container">
+        <div class="section-title">
+          <h2>How KramSetu Works</h2>
+          <p>Three simple steps from adding a task to completing it on schedule.</p>
+        </div>
+        <div class="steps-grid">
+          <div class="card">
+            <div class="step-num">1</div>
+            <h3>Create &amp; Categorize</h3>
+            <p style="color:var(--muted);font-size:0.94rem;">
+              Sign in and add tasks with title, description, category (Study, Coding, NSS, Travel, Work), importance level, and target deadline.
+            </p>
+          </div>
+          <div class="card">
+            <div class="step-num">2</div>
+            <h3>Auto-Prioritize &amp; Remind</h3>
+            <p style="color:var(--muted);font-size:0.94rem;">
+              KramSetu computes priority dynamically, suggests optimal reminder timing, and highlights upcoming or overdue tasks automatically.
+            </p>
+          </div>
+          <div class="card">
+            <div class="step-num">3</div>
+            <h3>Generate Smart Plans &amp; Track</h3>
+            <p style="color:var(--muted);font-size:0.94rem;">
+              Generate step-by-step execution plans for assignments or trip checklists, log focused work minutes, and monitor completion progress.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="modules">
+      <div class="container">
+        <div class="section-title">
+          <h2>System Architecture &amp; Highlights</h2>
+          <p>Built on a modular Java 24, Spring Boot 3.2, Spring Security, and MySQL backend.</p>
+        </div>
+        <div class="features-grid">
+          <div class="card">
+            <span class="badge">PriorityCalculator</span>
+            <h3>Dynamic Priority Engine</h3>
+            <p style="color:var(--muted);font-size:0.92rem;">Evaluates remaining hours until deadline alongside user-defined importance to classify tasks accurately.</p>
+          </div>
+          <div class="card">
+            <span class="badge">ReminderService</span>
+            <h3>Smart Due Alerts</h3>
+            <p style="color:var(--muted);font-size:0.92rem;">Recommends reminder timestamps and surfaces due or upcoming incomplete tasks before deadlines slip.</p>
+          </div>
+          <div class="card">
+            <span class="badge">SmartPlanService</span>
+            <h3>Category Action Plans</h3>
+            <p style="color:var(--muted);font-size:0.92rem;">Builds tailored preparation checklists for Travel tasks and structured milestones for Student Assignments.</p>
+          </div>
+          <div class="card">
+            <span class="badge">Spring Security + JPA</span>
+            <h3>Role-Based &amp; Persistent</h3>
+            <p style="color:var(--muted);font-size:0.92rem;">BCrypt-secured authentication with USER/ADMIN roles and relational persistence in MySQL.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-flex">
+      <div><strong>KramSetu</strong> — Smart Task Prioritization &amp; Action Planner (Spring Boot &amp; MySQL)</div>
+      <div>Developed by Aryan Chaubey, Daman Pathak, Aatif Ali &amp; Ethan Singh • Galgotias University</div>
+    </div>
+  </footer>
+
 </body>
 </html>

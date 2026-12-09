@@ -1,4 +1,4 @@
-﻿document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", function () {
     const categorySelect = document.getElementById("category");
     if (!categorySelect) return;
 
@@ -46,7 +46,7 @@
         }
 
         try {
-            const res = await fetch("http://localhost:8080/api/tasks/smart-plan", {
+            const res = await fetch("/api/tasks/smart-plan", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload)
